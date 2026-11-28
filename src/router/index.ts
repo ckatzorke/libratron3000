@@ -30,6 +30,16 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      path: '/profile',
+      component: () => import('@/views/ProfileView.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
+      // Shared, read-only profile; viewable without signing in
+      path: '/u/:uid',
+      component: () => import('@/views/ProfileView.vue')
+    },
+    {
       path: '/statistics',
       component: () => import('@/views/StatisticsView.vue'),
       meta: { requiresAuth: true }
