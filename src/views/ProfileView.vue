@@ -162,6 +162,9 @@
       <v-row class="mb-2" align="center">
         <v-col>
           <div class="text-subtitle-1 font-weight-medium">All-time favourites</div>
+          <div v-if="isOwner && orderedFavorites.length > 1" class="text-caption text-medium-emphasis">
+            Drag to reorder
+          </div>
         </v-col>
         <v-col v-if="isOwner" cols="auto">
           <v-btn variant="text" size="small" prepend-icon="mdi-pencil" @click="favoritesOpen = true">
@@ -169,24 +172,38 @@
           </v-btn>
         </v-col>
       </v-row>
-      <v-row class="mb-6">
-        <template v-if="favoriteGames.length">
-          <v-col v-for="(game, i) in favoriteGames" :key="game.id" cols="4" sm="2" class="pa-2">
-            <v-card
-              rounded="md"
-              elevation="2"
-              class="fav-cover"
-              :to="isOwner ? `/game/${game.id}` : undefined"
-            >
-              <v-img :src="coverBig(game.cover)" aspect-ratio="0.75" cover>
-                <template #error><v-img src="/assets/dummy.png" aspect-ratio="0.75" cover /></template>
-                <div class="fav-rank">{{ i + 1 }}</div>
-              </v-img>
-            </v-card>
-            <div class="text-caption mt-1 text-truncate" :title="game.title">{{ game.title }}</div>
-          </v-col>
-        </template>
-        <v-col v-else>
+      <VueDraggable
+        v-if="orderedFavorites.length"
+        v-model="orderedFavorites"
+        :disabled="!isOwner"
+        :animation="150"
+        ghost-class="fav-ghost"
+        class="v-row mb-6"
+        @end="saveOrder"
+      >
+        <v-col
+          v-for="game in orderedFavorites"
+          :key="game.id"
+          cols="4"
+          sm="2"
+          class="pa-2"
+          :class="{ 'fav-draggable': isOwner }"
+        >
+          <v-card
+            rounded="md"
+            elevation="2"
+            class="fav-cover"
+            :to="isOwner ? `/game/${game.id}` : undefined"
+          >
+            <v-img :src="coverBig(game.cover)" aspect-ratio="0.75" cover>
+              <template #error><v-img src="/assets/dummy.png" aspect-ratio="0.75" cover /></template>
+            </v-img>
+          </v-card>
+          <div class="text-caption mt-1 text-truncate" :title="game.title">{{ game.title }}</div>
+        </v-col>
+      </VueDraggable>
+      <v-row v-else class="mb-6">
+        <v-col>
           <div class="text-body-2 text-medium-emphasis">
             {{ isOwner ? 'Pick your top 5 games of all time.' : 'No favourites picked yet.' }}
           </div>
@@ -261,6 +278,7 @@ import { getIcon } from '@/services/platforms'
 import DistributionBars from '@/components/profile/DistributionBars.vue'
 import ProfileEditDialog from '@/components/profile/ProfileEditDialog.vue'
 import FavoriteGamesDialog from '@/components/profile/FavoriteGamesDialog.vue'
+import { VueDraggable } from 'vue-draggable-plus'
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -364,9 +382,29 @@ const favoriteGames = computed<FavoriteGame[]>(() => {
   const byId = new Map(collectionStore.games.map(g => [g.id, g]))
   return favs.flatMap(f => {
     const g = byId.get(f.id)
-    return g ? [{ id: f.id, title: g.title, cover: g.cover, platform: g.platform }] : []
+    if (!g) return []
+    const fav: FavoriteGame = { id: f.id, title: g.title }
+    if (g.cover) fav.cover = g.cover
+    if (g.platform) fav.platform = g.platform
+    return [fav]
   })
 })
+
+// Local copy the drag & drop list can reorder before it is saved.
+const orderedFavorites = ref<FavoriteGame[]>([])
+watch(favoriteGames, (favs) => { orderedFavorites.value = [...favs] }, { immediate: true })
+
+async function saveOrder() {
+  const before = favoriteGames.value.map(f => f.id).join()
+  if (orderedFavorites.value.map(f => f.id).join() === before) return
+  try {
+    await profileStore.updateProfile({ favoriteGames: orderedFavorites.value })
+  } catch (err) {
+    console.error(err)
+    orderedFavorites.value = [...favoriteGames.value]
+    notify('Could not save the new order')
+  }
+}
 
 const MAX_PLATFORM_BARS = 8
 const platformBars = computed(() => {
@@ -493,19 +531,13 @@ async function share() {
 .fav-cover:hover {
   transform: scale(1.04);
 }
-.fav-rank {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 6px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 24px;
-  text-align: center;
+.fav-draggable {
+  cursor: grab;
+}
+.fav-draggable:active {
+  cursor: grabbing;
+}
+.fav-ghost {
+  opacity: 0.4;
 }
 </style>
