@@ -2,10 +2,12 @@
   <div>
     <v-navigation-drawer v-model="drawer" temporary>
       <v-list-item
-        :prepend-avatar="authStore.user?.photoURL ?? undefined"
+        :prepend-avatar="avatar"
         :title="authStore.user?.displayName ?? ''"
         :subtitle="authStore.user?.email ?? ''"
+        to="/profile"
         nav
+        @click="drawer = false"
       />
       <v-divider />
       <v-list density="compact" nav>
@@ -54,14 +56,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useCollectionStore } from '@/stores/collection'
+import { useProfileStore } from '@/stores/profile'
 
 const router = useRouter()
 const authStore = useAuthStore()
 const collectionStore = useCollectionStore()
+const profileStore = useProfileStore()
+
+const avatar = computed(() =>
+  profileStore.profile?.avatar || authStore.user?.photoURL || undefined
+)
 
 const drawer = ref(false)
 const searchText = ref('')
@@ -70,6 +78,7 @@ const navItems = [
   { title: 'Dashboard', path: '/dashboard', icon: 'mdi-view-dashboard' },
   { title: 'Collection', path: '/collection', icon: 'mdi-gamepad-variant' },
   { title: 'Statistics', path: '/statistics', icon: 'mdi-chart-pie' },
+  { title: 'Profile', path: '/profile', icon: 'mdi-account-circle' },
   { title: 'Add Game', path: '/add', icon: 'mdi-plus-circle' }
 ]
 
