@@ -14,6 +14,7 @@
           label="Search your collection"
           variant="outlined"
           multiple
+          clear-on-select
           chips
           closable-chips
           :counter="MAX_FAVORITE_GAMES"
