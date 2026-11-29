@@ -47,8 +47,13 @@ export function steamProfileUrl(id: string): string {
   return `https://steamcommunity.com/id/${encodeURIComponent(trimmed)}`
 }
 
-export function publicProfileUrl(uid: string): string {
-  return `${window.location.origin}/u/${uid}`
+/** Share link; uses the custom username when one is set, the uid otherwise. */
+export function publicProfileUrl(handle: string): string {
+  return `${window.location.origin}/u/${encodeURIComponent(handle)}`
+}
+
+export function normalizeUsername(name: string): string {
+  return name.trim().toLowerCase()
 }
 
 /**

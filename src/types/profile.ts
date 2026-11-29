@@ -30,6 +30,8 @@ export interface FavoriteGame {
 
 export interface Profile {
   displayName: string
+  /** Custom, unique handle used in the share link (/u/<username>). */
+  username?: string | null
   /** Custom profile picture as a resized JPEG data URL. */
   avatar?: string | null
   /** Google account picture, used when no custom avatar is set. */
@@ -49,3 +51,6 @@ export interface Profile {
 
 export const MAX_FAVORITE_GAMES = 5
 export const MAX_BIO_LENGTH = 500
+
+/** Lowercase letters, digits, "-" and "_"; 3-20 chars, starting with a letter or digit. */
+export const USERNAME_PATTERN = /^[a-z0-9][a-z0-9_-]{2,19}$/

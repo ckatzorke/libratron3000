@@ -48,6 +48,9 @@
 
             <div class="flex-grow-1 text-center text-sm-left">
               <div class="text-h5 font-weight-medium">{{ profile.displayName }}</div>
+              <div v-if="profile.username" class="text-body-2 text-medium-emphasis">
+                @{{ profile.username }}
+              </div>
               <div v-if="memberSince" class="text-body-2 text-medium-emphasis">
                 <v-icon icon="mdi-calendar-star" size="small" class="mr-1" />
                 Member since {{ memberSince }}
@@ -262,7 +265,7 @@ import { useRoute } from 'vue-router'
 import { format } from 'date-fns'
 import { useAuthStore } from '@/stores/auth'
 import { useCollectionStore } from '@/stores/collection'
-import { useProfileStore } from '@/stores/profile'
+import { useProfileStore, UsernameTakenError } from '@/stores/profile'
 import { useNotificationStore } from '@/stores/notification'
 import type { FavoriteGame, Profile, ProfileStats } from '@/types/profile'
 import {
@@ -444,7 +447,20 @@ async function onAvatarSelected(e: Event) {
   }
 }
 
-async function saveProfile(values: Partial<Profile>) {
+async function saveProfile({ username, ...values }: Partial<Profile>) {
+  try {
+    if (username !== undefined) await profileStore.setUsername(username ?? '')
+  } catch (err) {
+    if (err instanceof UsernameTakenError) {
+      editDialog.value?.markUsernameTaken()
+      notify('That profile name was just taken — please pick another')
+    } else {
+      console.error(err)
+      editDialog.value?.failed()
+      notify('Could not save profile name')
+    }
+    return
+  }
   try {
     await profileStore.updateProfile(values)
     editDialog.value?.done()
@@ -479,7 +495,7 @@ async function setPublic(isPublic: boolean) {
 async function share() {
   const uid = authStore.user?.uid
   if (!uid) return
-  const url = publicProfileUrl(uid)
+  const url = publicProfileUrl(profile.value?.username || uid)
   const title = `${profile.value?.displayName} on Libratron 3000+`
   if (navigator.share) {
     try {
