@@ -25,7 +25,7 @@ export default async (request: Request, context: { next: () => Promise<Response>
   const profile = handle ? await fetchPublicProfile(handle) : null
   if (!profile) return response
 
-  const title = `${profile.displayName}'s Libratron3000 profile`
+  const title = `${profile.username || profile.displayName}'s Libratron3000 profile`
   const description = profile.bio
     ? truncate(profile.bio, 200)
     : profile.totalGames !== undefined

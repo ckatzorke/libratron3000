@@ -11,6 +11,8 @@ export interface PublicProfile {
   uid: string
   handle: string
   displayName: string
+  /** Custom profile name (see usernames/{name}), if the user picked one. */
+  username?: string
   avatar?: string
   photoURL?: string
   bio?: string
@@ -55,6 +57,7 @@ export async function fetchPublicProfile(handle: string): Promise<PublicProfile 
       uid,
       handle,
       displayName: f.displayName?.stringValue || 'A gamer',
+      username: f.username?.stringValue || undefined,
       avatar: f.avatar?.stringValue || undefined,
       photoURL: f.photoURL?.stringValue || undefined,
       bio: f.bio?.stringValue || undefined,
