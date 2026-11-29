@@ -260,7 +260,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { format } from 'date-fns'
 import { useAuthStore } from '@/stores/auth'
@@ -310,6 +310,12 @@ watch(
 const profile = computed<Profile | null>(() =>
   isOwner.value ? profileStore.profile : visitedProfile.value
 )
+
+const DEFAULT_TITLE = document.title
+watch(() => profile.value?.displayName, (name) => {
+  document.title = name ? `${name}'s Libratron3000 profile` : DEFAULT_TITLE
+}, { immediate: true })
+onBeforeUnmount(() => { document.title = DEFAULT_TITLE })
 
 const loading = computed(() =>
   isOwner.value
