@@ -49,7 +49,7 @@ export interface Profile {
   stats?: ProfileStats
 }
 
-export const MAX_FAVORITE_GAMES = 5
+export const MAX_FAVORITE_GAMES = 6
 export const MAX_BIO_LENGTH = 500
 
 /** Lowercase letters, digits, "-" and "_"; 3-20 chars, starting with a letter or digit. */
