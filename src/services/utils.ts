@@ -17,3 +17,12 @@ export function prettyDate(timestamp: Timestamp | null | undefined): string {
   const formatted = format(date, 'dd.MM.yyyy')
   return formatted === '01.01.2000' ? 'n/a' : formatted
 }
+
+/**
+ * Formats a date as `yyyy-MM-dd` in the local timezone.
+ * Unlike `toISOString()`, this does not shift to UTC, so a date picked as
+ * local midnight stays on the selected day.
+ */
+export function toLocalIsoDate(date: Date): string {
+  return format(date, 'yyyy-MM-dd')
+}

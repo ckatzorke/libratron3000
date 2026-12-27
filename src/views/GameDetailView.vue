@@ -271,7 +271,7 @@ import { useNotificationStore } from '@/stores/notification'
 import { useIgdb } from '@/composables/useIgdb'
 import { coverBig } from '@/services/igdb'
 import { shortPlatform } from '@/services/platforms'
-import { prettyDate } from '@/services/utils'
+import { prettyDate, toLocalIsoDate } from '@/services/utils'
 import type { Game, IgdbGame } from '@/types/game'
 import IgdbSearchResult from '@/components/IgdbSearchResult.vue'
 
@@ -298,7 +298,7 @@ onMounted(() => {
     game.value = { ...found }
     if (found.completiondate) {
       const d = (found.completiondate as Timestamp).toDate()
-      game.value.completiondateAsISOString = d.toISOString().substring(0, 10)
+      game.value.completiondateAsISOString = toLocalIsoDate(d)
       completionDatePicker.value = d
     }
   }
@@ -314,7 +314,7 @@ function onCompletionDateChange(date: Date | null) {
   if (!date) return
   completionDateMenu.value = false
   if (!game.value) return
-  game.value.completiondateAsISOString = date.toISOString().substring(0, 10)
+  game.value.completiondateAsISOString = toLocalIsoDate(date)
   game.value.completiondate = Timestamp.fromDate(date)
 }
 

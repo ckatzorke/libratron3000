@@ -276,6 +276,7 @@ import { useNotificationStore } from '@/stores/notification'
 import { useIgdb } from '@/composables/useIgdb'
 import { coverBig } from '@/services/igdb'
 import { isDigitalOnlyPlatform } from '@/services/platforms'
+import { toLocalIsoDate } from '@/services/utils'
 import type { Game, IgdbGame } from '@/types/game'
 import IgdbSearchResult from '@/components/IgdbSearchResult.vue'
 
@@ -308,7 +309,7 @@ function blankGame(): Omit<Game, 'id'> {
     releaseDate: undefined,
     releasedateAsISOString: undefined,
     buydate: Timestamp.fromDate(new Date()),
-    purchasedateAsISOString: new Date().toISOString().substring(0, 10),
+    purchasedateAsISOString: toLocalIsoDate(new Date()),
     digital: false,
     completed: false,
     hundredpercent: false,
@@ -343,21 +344,21 @@ function formatIso(iso: string | undefined): string {
 function onReleaseDateChange(date: Date | null) {
   if (!date) return
   releaseDateMenu.value = false
-  game.releasedateAsISOString = date.toISOString().substring(0, 10)
+  game.releasedateAsISOString = toLocalIsoDate(date)
   game.releaseDate = Timestamp.fromDate(date)
 }
 
 function onPurchaseDateChange(date: Date | null) {
   if (!date) return
   purchaseDateMenu.value = false
-  game.purchasedateAsISOString = date.toISOString().substring(0, 10)
+  game.purchasedateAsISOString = toLocalIsoDate(date)
   game.buydate = Timestamp.fromDate(date)
 }
 
 function onCompletionDateChange(date: Date | null) {
   if (!date) return
   completionDateMenu.value = false
-  game.completiondateAsISOString = date.toISOString().substring(0, 10)
+  game.completiondateAsISOString = toLocalIsoDate(date)
   game.completiondate = Timestamp.fromDate(date)
 }
 
